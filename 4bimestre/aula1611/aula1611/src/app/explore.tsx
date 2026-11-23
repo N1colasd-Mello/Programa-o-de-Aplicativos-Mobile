@@ -32,6 +32,38 @@ type Pokemon = {
 
 const API_URL = 'https://pokeapi.co/api/v2';
 
+async function fetchWithRetry(url: string, signal: AbortSignal) {
+  let lastError: Error = new Error('Falha de conexão com a PokéAPI. Verifique sua internet.');
+
+  for (let attempt = 0; attempt < 3; attempt += 1) {
+    try {
+      const response = await fetch(url, { signal });
+      if (response.ok) {
+        return response;
+      }
+
+      lastError = new Error(`A PokéAPI respondeu com erro (${response.status}).`);
+      if (response.status !== 408 && response.status !== 429 && response.status < 500) {
+        throw lastError;
+      }
+    } catch (caughtError) {
+      if (signal.aborted) {
+        throw caughtError;
+      }
+      if (caughtError instanceof Error && !(caughtError instanceof TypeError)) {
+        throw caughtError;
+      }
+      lastError = new Error('Falha de conexão com a PokéAPI. Verifique sua internet.');
+    }
+
+    if (attempt < 2) {
+      await new Promise((resolve) => setTimeout(resolve, 500 * (attempt + 1)));
+    }
+  }
+
+  throw lastError;
+}
+
 function formatName(value: string) {
   return value
     .split('-')
@@ -57,13 +89,10 @@ export default function ExploreScreen() {
       let pokemonCount = pokemonCountRef.current;
 
       if (pokemonCount === null) {
-        const countResponse = await fetch(`${API_URL}/pokemon-species?limit=1`, {
-          signal: controller.signal,
-        });
-        if (!countResponse.ok) {
-          throw new Error('A PokéAPI não respondeu. Tente novamente.');
-        }
-
+        const countResponse = await fetchWithRetry(
+          `${API_URL}/pokemon-species?limit=1`,
+          controller.signal
+        );
         const countData = (await countResponse.json()) as { count?: number };
         if (!countData.count || countData.count < 1) {
           throw new Error('Não foi possível obter a lista de Pokémon.');
@@ -74,13 +103,10 @@ export default function ExploreScreen() {
       }
 
       const randomId = Math.floor(Math.random() * pokemonCount) + 1;
-      const response = await fetch(`${API_URL}/pokemon/${randomId}`, {
-        signal: controller.signal,
-      });
-      if (!response.ok) {
-        throw new Error('Não foi possível carregar esse Pokémon. Tente novamente.');
-      }
-
+      const response = await fetchWithRetry(
+        `${API_URL}/pokemon/${randomId}`,
+        controller.signal
+      );
       const result = (await response.json()) as Pokemon;
       setPokemon(result);
     } catch (caughtError) {
