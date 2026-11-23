@@ -49,6 +49,8 @@ export async function consultarPrevisao(nomeCidade) {
     return cache.get(chave);
   }
 
+  let etapa = 'localizar a cidade';
+
   try {
     // Consulta para localizar a cidade.
 
@@ -70,6 +72,7 @@ export async function consultarPrevisao(nomeCidade) {
     const local = dadosCidade.results[0];
 
     // Consulta da previsão utilizando latitude e longitude.
+    etapa = 'consultar a previsão';
 
     const urlTempo =
       `https://api.open-meteo.com/v1/forecast?latitude=${local.latitude}&longitude=${local.longitude}` +
@@ -122,10 +125,19 @@ export async function consultarPrevisao(nomeCidade) {
     return resultado;
 
   } catch (erro) {
-    if (erro.message) {
-      throw erro;
+    const mensagemErro = erro instanceof Error ? erro.message : '';
+    const falhaDeRede =
+      erro instanceof TypeError || /failed to fetch|network request failed/i.test(mensagemErro);
+
+    if (falhaDeRede) {
+      console.error(`Falha de rede ao ${etapa}:`, erro);
+      throw new Error(
+        `Não foi possível conectar à Open-Meteo para ${etapa}. Verifique a internet ou se a rede está bloqueando o acesso.`
+      );
     }
 
-    throw new Error('Erro ao consultar a previsão. Verifique sua conexão.');
+    throw erro instanceof Error
+      ? erro
+      : new Error('Erro inesperado ao consultar a previsão.');
   }
 }
