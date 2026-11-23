@@ -1,4 +1,3 @@
-
 import { initializeApp } from 'firebase/app';
 import { getAuth } from 'firebase/auth';
 import { getFirestore } from 'firebase/firestore';
@@ -9,7 +8,7 @@ const firebaseConfig = {
   projectId: 'sabrinasato-82822',
   storageBucket: 'sabrinasato-82822.firebasestorage.app',
   messagingSenderId: '251914598073',
-  appId: '1:251914598073:web:ea199ec904bf5a2ae24d68'
+  appId: '1:251914598073:web:f619a8f0d5ee3ea9e24d68'
 };
 
 const app = initializeApp(firebaseConfig);

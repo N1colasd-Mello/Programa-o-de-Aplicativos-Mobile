@@ -15,8 +15,10 @@ import {
   deleteDoc,
   doc,
   onSnapshot,
+  query,
   serverTimestamp,
-  setDoc
+  setDoc,
+  where
 } from 'firebase/firestore';
 
 import { auth, db } from '../firebase/firebase';
@@ -91,8 +93,21 @@ export default function HomeScreen({ navigation }) {
   const [salvandoTitulo, setSalvandoTitulo] = useState('');
 
   useEffect(() => {
-    const unsubscribe = onSnapshot(
+    const user = auth.currentUser;
+
+    if (!user) {
+      setErro('Faça login para consultar os games.');
+      setCarregando(false);
+      return undefined;
+    }
+
+    const gamesDoUsuario = query(
       collection(db, 'games'),
+      where('ownerUid', '==', user.uid)
+    );
+
+    const unsubscribe = onSnapshot(
+      gamesDoUsuario,
       (snapshot) => {
         const lista = snapshot.docs.map((documento) => ({
           id: documento.id,
@@ -110,7 +125,7 @@ export default function HomeScreen({ navigation }) {
         setCarregando(false);
       },
       (error) => {
-        setErro(`Não foi possível carregar os games: ${error.message}`);
+        setErro(`Erro Firebase [${error.code || 'desconhecido'}]: ${error.message}`);
         setCarregando(false);
       }
     );
@@ -119,6 +134,11 @@ export default function HomeScreen({ navigation }) {
   }, []);
 
   async function handleDeleteGame(game) {
+    if (!auth.currentUser) {
+      Alert.alert('Sessão necessária', 'Entre na sua conta antes de excluir um game.');
+      return;
+    }
+
     Alert.alert(
       'Excluir game',
       `Deseja remover "${game.title}" da sua coleção?`,
@@ -255,7 +275,7 @@ export default function HomeScreen({ navigation }) {
             <Text style={styles.error}>{erro}</Text>
           ) : (
             <Text style={styles.empty}>
-              Sua coleção ainda está vazia. Adicione o primeiro game!
+              Sua coleção ainda está vazia. Adicione um game pelo catálogo ou pelo formulário.
             </Text>
           )
         }
@@ -268,7 +288,7 @@ export default function HomeScreen({ navigation }) {
       <View style={styles.connection}>
         <View style={[styles.connectionDot, erro && styles.connectionError]} />
         <Text style={styles.connectionText}>
-          {erro ? 'SEM CONEXÃO COM O FIREBASE' : 'FIRESTORE EM TEMPO REAL'}
+          {erro ? 'FIREBASE COM ERRO' : 'FIRESTORE EM TEMPO REAL'}
         </Text>
       </View>
     </SafeAreaView>

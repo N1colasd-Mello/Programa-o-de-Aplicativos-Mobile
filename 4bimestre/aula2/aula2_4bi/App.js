@@ -11,19 +11,39 @@ export default function App() {
   const [verificandoSessao, setVerificandoSessao] = useState(true);
 
   useEffect(() => {
+    let ativo = true;
+
+    const fallback = setTimeout(() => {
+      if (ativo) {
+        setVerificandoSessao(false);
+      }
+    }, 5000);
+
     const unsubscribe = onAuthStateChanged(
       auth,
       (usuario) => {
+        if (!ativo) {
+          return;
+        }
+
+        clearTimeout(fallback);
         setUser(usuario);
         setVerificandoSessao(false);
       },
       (error) => {
         console.error('Erro ao verificar a sessão:', error);
-        setVerificandoSessao(false);
+        if (ativo) {
+          clearTimeout(fallback);
+          setVerificandoSessao(false);
+        }
       }
     );
 
-    return unsubscribe;
+    return () => {
+      ativo = false;
+      clearTimeout(fallback);
+      unsubscribe();
+    };
   }, []);
 
   return (

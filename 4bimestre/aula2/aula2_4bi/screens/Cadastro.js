@@ -59,6 +59,13 @@ export default function CadastroScreen({ navigation, route }) {
   }, [gameEditando]);
 
   async function salvarOuAtualizarGame() {
+    const usuario = auth.currentUser;
+
+    if (!usuario) {
+      setErro('Faça login antes de salvar ou atualizar um game.');
+      return;
+    }
+
     const notaNumerica =
       nota.trim() === '' ? null : Number(nota.trim().replace(',', '.'));
 
@@ -85,6 +92,8 @@ export default function CadastroScreen({ navigation, route }) {
           platform: plataforma.trim(),
           genre: genero.trim() || 'Não informado',
           rating: notaNumerica,
+          ownerUid: usuario.uid,
+          ownerEmail: usuario.email,
           updatedAt: serverTimestamp()
         });
 
@@ -97,8 +106,8 @@ export default function CadastroScreen({ navigation, route }) {
         platform: plataforma.trim(),
         genre: genero.trim() || 'Não informado',
         rating: notaNumerica,
-        ownerUid: auth.currentUser?.uid || null,
-        ownerEmail: auth.currentUser?.email || null,
+        ownerUid: usuario.uid,
+        ownerEmail: usuario.email,
         createdAt: serverTimestamp()
       });
 
