@@ -32,12 +32,37 @@ export default function HomeScreen({ navigation, tarefas, excluirTarefa }) {
               <Text style={styles.textoBotao}>⭐ Nova missão</Text>
             </TouchableOpacity>
 
-            <TouchableOpacity
-              style={styles.botaoPerfil}
-              onPress={() => navigation.navigate('Perfil')}
-            >
-              <Text style={styles.textoPerfil}>🧽 Ver perfil</Text>
-            </TouchableOpacity>
+            <View style={styles.resumo}>
+              <View style={styles.resumoItem}>
+                <Text style={styles.resumoNumero}>{tarefas.length}</Text>
+                <Text style={styles.resumoLegenda}>missões</Text>
+              </View>
+              <View style={styles.resumoDivisor} />
+              <View style={styles.resumoObjetivo}>
+                <Text style={styles.resumoRotulo}>PRÓXIMO OBJETIVO</Text>
+                <Text style={styles.resumoTexto} numberOfLines={2}>
+                  {tarefas[0]?.nome || 'Adicione sua primeira missão'}
+                </Text>
+              </View>
+            </View>
+
+            <View style={styles.acoesRapidas}>
+              <TouchableOpacity
+                style={styles.botaoPerfil}
+                onPress={() => navigation.navigate('Perfil')}
+              >
+                <Text style={styles.iconeAcao}>🧽</Text>
+                <Text style={styles.textoPerfil}>Meu perfil</Text>
+              </TouchableOpacity>
+
+              <TouchableOpacity
+                style={styles.botaoRapido}
+                onPress={() => navigation.navigate('Cadastro')}
+              >
+                <Text style={styles.iconeAcao}>⭐</Text>
+                <Text style={styles.textoRapido}>Nova missão</Text>
+              </TouchableOpacity>
+            </View>
 
             <Text style={styles.tituloLista}>📋 Lista de missões</Text>
           </View>
@@ -81,11 +106,29 @@ const styles = StyleSheet.create({
     alignItems: 'center', borderWidth: 2, borderColor: '#E6A817', marginBottom: 10
   },
   textoBotao: { fontSize: 17, fontWeight: 'bold', color: '#174B66' },
-  botaoPerfil: {
-    backgroundColor: '#FFFFFF', padding: 12, borderRadius: 15,
-    alignItems: 'center', borderWidth: 2, borderColor: '#65CDE5', marginBottom: 20
+  resumo: {
+    backgroundColor: '#FFF8CC', borderRadius: 15, padding: 16, marginBottom: 12,
+    borderWidth: 2, borderColor: '#F5C542', flexDirection: 'row', alignItems: 'center'
   },
-  textoPerfil: { fontSize: 15, fontWeight: 'bold', color: '#075985' },
+  resumoItem: { width: 74, alignItems: 'center' },
+  resumoNumero: { color: '#075985', fontSize: 30, fontWeight: 'bold' },
+  resumoLegenda: { color: '#39718A', fontSize: 12, marginTop: 2 },
+  resumoDivisor: { width: 2, height: 52, backgroundColor: '#E6C86A', marginHorizontal: 12 },
+  resumoObjetivo: { flex: 1 },
+  resumoRotulo: { color: '#39718A', fontSize: 10, fontWeight: 'bold', marginBottom: 5 },
+  resumoTexto: { color: '#075985', fontSize: 14, fontWeight: 'bold' },
+  acoesRapidas: { flexDirection: 'row', gap: 10, marginBottom: 20 },
+  botaoPerfil: {
+    flex: 1, backgroundColor: '#FFFFFF', padding: 12, borderRadius: 15,
+    alignItems: 'center', borderWidth: 2, borderColor: '#65CDE5'
+  },
+  botaoRapido: {
+    flex: 1, backgroundColor: '#F5C542', padding: 12, borderRadius: 15,
+    alignItems: 'center', borderWidth: 2, borderColor: '#E6A817'
+  },
+  iconeAcao: { fontSize: 19, marginBottom: 4 },
+  textoPerfil: { fontSize: 13, fontWeight: 'bold', color: '#075985' },
+  textoRapido: { fontSize: 13, fontWeight: 'bold', color: '#174B66' },
   tituloLista: { fontSize: 20, fontWeight: 'bold', color: '#075985', marginBottom: 12 },
   item: {
     backgroundColor: '#FFFFFF', borderRadius: 14, padding: 12, marginBottom: 10,
