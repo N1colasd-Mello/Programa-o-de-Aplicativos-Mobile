@@ -1,6 +1,6 @@
 # Programa-o-de-Aplicativos-Mobile
 
-Nicolas de Mello Marques & Leonardo Augusto de Souza Silva
+Nicolas de Mello Marques & Pietro de Moraes Selaro
 
 
 
